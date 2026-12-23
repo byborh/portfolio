@@ -11,18 +11,23 @@ if (!github || !linkedin) throw new Error('Dock: profile.js must list GitHub and
 
 // `to` is a page of the site, `href` leaves it, `action` runs here. `rule` draws the divider before the item.
 // `key` is the keyboard shortcut of a page.
+// `only` limits an item to one dock: the wide dock shows each contact link, the narrow dock groups them in a menu.
+const menuOpen = ref(false)
 const items = [
   { label: 'Home', icon: 'home', to: '/', key: '1' },
   { label: 'Work', icon: 'work', to: '/work', key: '2' },
   { label: 'Films', icon: 'film', to: '/films', key: '3' },
   { label: 'Life', icon: 'life', to: '/life', key: '4' },
-  { label: 'GitHub', icon: 'github', href: github.url, rule: true },
-  { label: 'LinkedIn', icon: 'in', href: linkedin.url },
-  { label: 'Email', icon: 'mail', href: `mailto:${profile.email}` },
+  { label: 'GitHub', icon: 'github', href: github.url, rule: true, only: 'wide' },
+  { label: 'LinkedIn', icon: 'in', href: linkedin.url, only: 'wide' },
+  { label: 'Email', icon: 'mail', href: `mailto:${profile.email}`, only: 'wide' },
+  { label: 'Contact', icon: 'mail', action: () => (menuOpen.value = !menuOpen.value), rule: true, only: 'narrow', menu: true },
   { label: 'Light or dark', icon: 'theme', action: toggleTheme, rule: true },
 ]
 // These drawings are filled shapes. The others are lines.
 const FILLED = ['github']
+const contacts = items.filter((item) => item.only === 'wide')
+const onlyClass = (item) => (item.only ? `only-${item.only}` : null)
 const ICONS = {
   home: 'M4 11 12 4l8 7v9h-5v-6H9v6H4z',
   work: 'M4 6h16v12H4zM4 10h16M8 20h8',
@@ -74,21 +79,32 @@ function onClick(item, i) {
 // Number keys change page. A key typed in a field, or with a modifier, belongs to something else.
 const router = useRouter()
 function onKey(e) {
+  if (e.key === 'Escape') menuOpen.value = false
   if (e.ctrlKey || e.metaKey || e.altKey || e.target.closest('input, textarea, select, [contenteditable]')) return
   const i = items.findIndex((item) => item.key === e.key)
   if (i === -1) return
   bounce(i)
   router.push(items[i].to)
 }
-onMounted(() => window.addEventListener('keydown', onKey))
-onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
+// A press outside the menu closes it. The Contact item is excluded: its own click toggles the menu.
+function onPress(e) {
+  if (!e.target.closest('.dock-menu, [aria-expanded]')) menuOpen.value = false
+}
+onMounted(() => {
+  window.addEventListener('keydown', onKey)
+  window.addEventListener('pointerdown', onPress)
+})
+onBeforeUnmount(() => {
+  window.removeEventListener('keydown', onKey)
+  window.removeEventListener('pointerdown', onPress)
+})
 </script>
 
 <template>
   <nav class="dock" aria-label="Main" @pointermove="magnify" @pointerleave="rest">
     <template v-for="(item, i) in items" :key="item.label">
-      <span v-if="item.rule" class="dock-rule" aria-hidden="true"></span>
-      <span :ref="(el) => (els[i] = el)" class="dock-slot" :style="{ '--k': scales[i] }">
+      <span v-if="item.rule" class="dock-rule" :class="onlyClass(item)" aria-hidden="true"></span>
+      <span :ref="(el) => (els[i] = el)" class="dock-slot" :class="onlyClass(item)" :style="{ '--k': scales[i] }">
         <component
           :is="item.to ? RouterLink : item.action ? 'button' : 'a'"
           v-bind="linkProps(item)"
@@ -96,6 +112,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
           :class="{ bounce: bouncing === i }"
           :aria-label="item.label"
           :aria-keyshortcuts="item.key"
+          :aria-expanded="item.menu ? menuOpen : null"
           :data-tip="tipOf(item)"
           @click="onClick(item, i)"
           @animationend="bouncing = -1"
@@ -105,12 +122,15 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
         </component>
       </span>
     </template>
+    <div v-if="menuOpen" class="dock-menu only-narrow">
+      <a v-for="item in contacts" :key="item.label" v-bind="linkProps(item)" @click="menuOpen = false">{{ item.label }}</a>
+    </div>
   </nav>
 </template>
 
 <style scoped>
 .dock {
-  --base: 40px;
+  --base: 48px;
   position: fixed;
   left: 50%;
   bottom: 20px;
@@ -121,7 +141,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
   height: calc(var(--base) + 18px);
   gap: 8px;
   padding: 8px;
-  border-radius: 20px;
+  border-radius: 22px;
   background: color-mix(in srgb, var(--bg) 82%, transparent);
   backdrop-filter: blur(14px);
   -webkit-backdrop-filter: blur(14px);
@@ -171,7 +191,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
 }
 .dock-text {
   font-weight: 700;
-  font-size: calc(15px * var(--k));
+  font-size: calc(var(--base) * 0.375 * var(--k));
 }
 
 /* One jump when the item is clicked, like an app that starts. */
@@ -227,7 +247,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
 .dock-rule {
   align-self: center;
   width: 1px;
-  height: 24px;
+  height: 28px;
   background: var(--rule);
 }
 /* The blur behind the bar is redrawn on every frame of a drag: a phone drops it. */
@@ -238,12 +258,59 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
     -webkit-backdrop-filter: none;
   }
 }
-@media (max-width: 400px) {
+.dock-menu {
+  position: absolute;
+  right: 0;
+  bottom: calc(100% + 10px);
+  display: grid;
+  min-width: 160px;
+  padding: 6px;
+  border-radius: 14px;
+  background: var(--bg);
+  border: 1px solid var(--rule);
+  box-shadow: 0 10px 30px -12px rgb(0 0 0 / 0.25);
+}
+.dock-menu a {
+  /* 44 px is the touch target size of the Apple guidelines. */
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 12px;
+  border-radius: 9px;
+  color: var(--fg);
+}
+.dock-menu a:hover,
+.dock-menu a:focus-visible {
+  background: var(--well);
+  text-decoration: none;
+}
+.only-narrow {
+  display: none;
+}
+/* Eight items of 48 px do not fit a phone: the narrow dock has six items of 44 px. */
+@media (max-width: 520px) {
   .dock {
-    --base: 30px;
-    gap: 4px;
+    --base: 44px;
+    gap: 6px;
     padding: 6px;
     height: calc(var(--base) + 14px);
+  }
+  .only-wide {
+    display: none;
+  }
+  .dock-slot.only-narrow {
+    display: block;
+  }
+  .dock-rule.only-narrow {
+    display: block;
+  }
+  .dock-menu.only-narrow {
+    display: grid;
+  }
+}
+@media (max-width: 340px) {
+  .dock {
+    --base: 40px;
   }
 }
 </style>
