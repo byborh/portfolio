@@ -1,31 +1,32 @@
 <script setup>
-import { profile } from '../data/profile.js'
+import { profile, socials } from '../data/profile.js'
 
 const year = new Date().getFullYear()
-const toTop = () => window.scrollTo({ top: 0, behavior: 'smooth' })
 </script>
 
 <template>
-  <footer class="foot wrap tone-navy" data-tone="navy">
-    <span>© {{ year }} {{ profile.name }}</span>
-    <!-- Works on every page: /photos and /chess have no #top anchor. -->
-    <button type="button" class="ulink to-top" @click="toTop">Back to top ↑</button>
+  <footer id="contact" class="foot col part">
+    <h2 class="label">Contact</h2>
+    <ul class="rows">
+      <li class="row">
+        <a :href="`mailto:${profile.email}`" class="foot-mail">{{ profile.email }}</a>
+        <span class="row-end">Email</span>
+      </li>
+      <li v-for="s in socials" :key="s.url" class="row">
+        <a :href="s.url" target="_blank" rel="noopener">{{ s.url.replace('https://', '').replace('www.', '').replace(/\/$/, '') }}</a>
+        <span class="row-end">{{ s.label }}</span>
+      </li>
+    </ul>
+    <p class="foot-end muted">© {{ year }} {{ profile.name }}</p>
   </footer>
 </template>
 
 <style scoped>
-.foot {
-  display: flex;
-  justify-content: space-between;
-  font-size: 15px;
-  padding-block: 28px;
-  color: var(--dim);
+.foot-mail {
+  overflow-wrap: anywhere;
 }
-.to-top {
-  border: 0;
-  background-color: transparent;
-  color: inherit;
-  font: inherit;
-  cursor: pointer;
+.foot-end {
+  font-size: 13px;
+  padding-block: 56px 40px;
 }
 </style>

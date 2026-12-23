@@ -79,47 +79,47 @@ const labelX = computed(() => Math.min(Math.max(activeCountry.value.label[0], 40
   height: auto;
 }
 .land {
-  fill: var(--blue);
-  stroke: var(--navy);
+  fill: var(--well);
+  stroke: var(--bg);
   stroke-width: 0.6;
   stroke-linejoin: round;
   transition: fill 0.5s var(--ease);
 }
 /* Visited countries light up one by one when the map scrolls into view. */
 .lit .land.visited {
-  fill: var(--yellow);
+  fill: var(--fg);
 }
 .land:hover,
 .land.active {
-  fill: var(--gold);
+  fill: var(--rule);
   transition-delay: 0ms !important;
 }
 .lit .land.visited.active,
 .lit .land.visited:hover {
-  fill: var(--red);
+  fill: var(--dim);
 }
 
 .dot {
-  fill: var(--blue);
-  stroke: var(--navy);
+  fill: var(--well);
+  stroke: var(--bg);
   stroke-width: 1;
   transition: fill 0.5s var(--ease), r 0.3s var(--ease);
 }
 .lit .dot {
-  fill: var(--yellow);
+  fill: var(--fg);
 }
 .lit .dot.active,
 .lit .dot:hover {
-  fill: var(--red);
+  fill: var(--dim);
   r: 4.4;
   transition-delay: 0ms !important;
 }
 
 .label {
-  font-family: var(--serif);
-  font-size: 15px;
-  fill: var(--yellow);
-  stroke: var(--navy);
+  font-family: var(--sans);
+  font-size: 13px;
+  fill: var(--fg);
+  stroke: var(--bg);
   stroke-width: 4px;
   paint-order: stroke;
   pointer-events: none;

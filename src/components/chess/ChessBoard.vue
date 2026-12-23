@@ -80,13 +80,13 @@ function place(sq) {
   container-type: inline-size;
 }
 .square {
-  background: var(--gold);
+  background: #cfcfcf;
 }
 .square.light {
-  background: var(--yellow);
+  background: var(--well);
 }
 .square.hit {
-  box-shadow: inset 0 0 0 999px color-mix(in srgb, var(--red) 20%, transparent);
+  box-shadow: inset 0 0 0 999px color-mix(in srgb, var(--fg) 14%, transparent);
 }
 .piece {
   position: absolute;
@@ -102,10 +102,13 @@ function place(sq) {
   transition: transform 0.6s var(--ease);
 }
 .piece.white {
-  color: var(--navy);
+  /* Same glyph as the black piece, drawn white with a black outline. */
+  color: #ffffff;
+  -webkit-text-stroke: 0.9cqi var(--fg);
+  paint-order: stroke fill;
 }
 .piece.black {
-  color: var(--red);
+  color: var(--fg);
 }
 .arrow {
   position: absolute;
@@ -115,12 +118,12 @@ function place(sq) {
   pointer-events: none;
 }
 .arrow line {
-  stroke: var(--red);
+  stroke: var(--dim);
   stroke-width: 0.14;
   stroke-linecap: round;
   opacity: 0.85;
 }
 .arrow path {
-  fill: var(--red);
+  fill: var(--dim);
 }
 </style>

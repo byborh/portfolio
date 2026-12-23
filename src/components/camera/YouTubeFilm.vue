@@ -57,38 +57,30 @@ const playing = ref(false)
   width: 100%;
   height: 100%;
   object-fit: cover;
-  transition: transform 1.2s var(--ease);
-}
-.film-poster:hover img {
-  transform: scale(1.03);
 }
 
-/* Yellow disc, navy triangle: readable on any thumbnail and on the red block. */
+/* White disc, black triangle: readable on any thumbnail. */
 .film-play {
   position: absolute;
   left: 50%;
   top: 50%;
-  width: 76px;
-  height: 76px;
+  width: 56px;
+  height: 56px;
   border-radius: 50%;
-  background: var(--yellow);
+  background: var(--bg);
   transform: translate(-50%, -50%);
-  transition: transform 0.5s var(--ease);
 }
 .film-play::after {
   content: '';
   position: absolute;
-  left: 31px;
-  top: 24px;
+  left: 23px;
+  top: 18px;
   border-style: solid;
-  border-width: 14px 0 14px 22px;
-  border-color: transparent transparent transparent var(--navy);
-}
-.film-poster:hover .film-play {
-  transform: translate(-50%, -50%) scale(1.1);
+  border-width: 10px 0 10px 16px;
+  border-color: transparent transparent transparent var(--fg);
 }
 .film-poster:focus-visible {
-  outline: 3px solid var(--yellow);
+  outline: 3px solid var(--fg);
   outline-offset: 4px;
 }
 </style>

@@ -97,7 +97,7 @@ function togglePlay() {
       />
 
       <div class="panel">
-        <p class="panel-move serif" aria-live="polite">
+        <p class="panel-move" aria-live="polite">
           {{ move ? label(ply - 1, move) : 'Start' }}
         </p>
         <p class="panel-note">{{ move ? move.note : 'The starting position. Press next.' }}</p>
@@ -156,9 +156,9 @@ function togglePlay() {
   border-color: var(--fg);
 }
 .line-tab.on {
-  background: var(--yellow);
-  border-color: var(--yellow);
-  color: var(--navy);
+  background: var(--fg);
+  border-color: var(--fg);
+  color: var(--bg);
 }
 .line-tag {
   font-size: 13px;
@@ -167,22 +167,18 @@ function togglePlay() {
 
 .lesson-grid {
   display: grid;
-  grid-template-columns: minmax(0, 480px) 1fr;
-  gap: 48px;
+  grid-template-columns: 1fr;
+  gap: 28px;
   align-items: start;
 }
 
 /* ---- Panel ---- */
 .panel-move {
-  font-size: clamp(44px, 6vw, 84px);
-  line-height: 0.95;
-  letter-spacing: -0.02em;
+  font-weight: 500;
 }
 .panel-note {
-  font-size: 17px;
-  line-height: 1.55;
-  max-width: 46ch;
-  margin-top: 18px;
+  color: var(--dim);
+  margin-top: 6px;
   min-height: 5.2em;
 }
 
@@ -211,7 +207,7 @@ function togglePlay() {
   color: var(--bg);
 }
 .move.mistake:not(.on) {
-  text-decoration: underline var(--red) 2px;
+  text-decoration: underline var(--fg) 2px;
   text-underline-offset: 4px;
 }
 
@@ -225,7 +221,7 @@ function togglePlay() {
   min-width: 44px;
   height: 44px;
   padding: 0 14px;
-  border: 1px solid var(--fg);
+  border: 1px solid var(--rule);
   background: transparent;
   color: var(--fg);
   font: inherit;
@@ -237,11 +233,9 @@ function togglePlay() {
   background: var(--fg);
   color: var(--bg);
 }
-/* Icon only: yellow on red is 4.0:1, enough for a graphic (3:1), not for small text. */
 .ctrl.play {
-  background: var(--red);
-  border-color: var(--red);
-  color: var(--yellow);
+  background: var(--fg);
+  color: var(--bg);
   min-width: 64px;
   font-size: 18px;
 }
