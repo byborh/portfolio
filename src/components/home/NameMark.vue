@@ -2,6 +2,9 @@
 defineProps({
   // Rows of capital letters, for example ['BEI', 'BARYS'].
   rows: { type: Array, required: true },
+  // The drawing is stacked this many times, `gap` px apart: the lower copies make the thickness.
+  layers: { type: Number, required: true },
+  gap: { type: Number, required: true },
 })
 
 // Hand-drawn capitals on a 140-unit height: a solid shape, then thin slits cut in the page colour.
@@ -23,20 +26,16 @@ function letter(ch) {
   if (!l) throw new Error(`NameMark: no drawing for the letter "${ch}"`)
   return l
 }
-
-// The same drawing stacked 16 times, 2 px apart: the lower copies make the thickness.
-const LAYERS = 16
-const LAYER_GAP_PX = 2
 </script>
 
 <template>
   <div class="mark" aria-hidden="true">
     <div
-      v-for="n in LAYERS"
+      v-for="n in layers"
       :key="n"
       class="layer"
-      :class="{ top: n === LAYERS }"
-      :style="{ transform: `translateZ(${(n - 1) * LAYER_GAP_PX}px)` }"
+      :class="{ top: n === layers }"
+      :style="{ transform: `translateZ(${(n - 1) * gap}px)` }"
     >
       <div v-for="(row, r) in rows" :key="row" class="line" :class="`r${r}`">
         <svg v-for="(ch, i) in row" :key="i" :viewBox="`0 0 ${letter(ch).w} 140`" :style="{ width: `${(letter(ch).w * 170) / 140}px` }">

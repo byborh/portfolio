@@ -16,10 +16,14 @@ const TravelMap = defineAsyncComponent(() => import('../components/travel/Travel
 const PLANE = { w: 2400, h: 2000 }
 const [studio, gen, slicer, microSud, akjol] = work
 const [berlin, morocco, vlog, short] = camera.films
-const project = (p, x, y, w) => ({ key: p.title, to: '/work', label: p.title, kind: 'img', src: p.media.src, ratio: p.media.ratio, x, y, w })
-const film = (f, x, y, w) => ({ key: f.id, to: '/films', label: f.title, kind: 'film', src: f.poster, ratio: f.format === 'tall' ? '9 / 16' : '16 / 9', film: f, x, y, w })
-const photo = (s, x, y) => ({ key: s.src, to: { path: '/life', hash: '#photos' }, label: s.place, kind: 'img', src: s.src, ratio: s.ratio, x, y, w: s.ratio === '4 / 3' ? 240 : 170 })
-const tiles = [
+// A tile shows the small black and white copy made by scripts/build-tiles.sh, not the full file.
+const thumb = (src) => `/media/tiles/${src.split('/').pop().replace(/\.\w+$/, '.webp')}`
+// A phone gets a lighter plane: see the `pointer: coarse` rules in the style block too.
+const phone = window.matchMedia('(pointer: coarse)').matches
+const project = (p, x, y, w) => ({ key: p.title, to: '/work', label: p.title, kind: 'img', src: thumb(p.media.src), ratio: p.media.ratio, x, y, w })
+const film = (f, x, y, w) => ({ key: f.id, to: '/films', label: f.title, kind: 'film', src: thumb(f.poster), ratio: f.format === 'tall' ? '9 / 16' : '16 / 9', film: f, x, y, w })
+const photo = (s, x, y) => ({ key: s.src, to: { path: '/life', hash: '#photos' }, label: s.place, kind: 'img', src: thumb(s.src), ratio: s.ratio, x, y, w: s.ratio === '4 / 3' ? 240 : 170 })
+const allTiles = [
   project(studio, 1000, 480, 330),
   film(berlin, 560, 560, 300),
   photo(stills[0], 1500, 560),
@@ -40,6 +44,10 @@ const tiles = [
   photo(stills[6], 480, 1420),
   photo(stills[7], 1180, 1580),
 ]
+// The map is 89 shapes and a 70 KB chunk: too much for a phone to move with the plane.
+const tiles = phone ? allTiles.filter((t) => t.kind !== 'map') : allTiles
+// Letter thickness: many thin layers on a computer, a few thick ones on a phone.
+const relief = phone ? { layers: 5, gap: 6 } : { layers: 16, gap: 2 }
 
 const [firstName] = profile.name.split(' ')
 const rows = [firstName.slice(0, 3).toUpperCase(), firstName.slice(3).toUpperCase()]
@@ -54,7 +62,8 @@ function measure() {
   scale.value = Math.max(MIN_SCALE, Math.min(1, window.innerWidth / 1250, window.innerHeight / 760))
 }
 
-const DRAG_START_PX = 6
+// A finger shakes more than a mouse: a tap must not count as a drag.
+const DRAG_START_PX = { mouse: 6, touch: 14, pen: 8 }
 const pan = ref({ x: 0, y: 0 })
 const dragging = ref(false)
 let press = null
@@ -71,13 +80,21 @@ function onMove(e) {
   if (!press) return lean(e)
   const dx = e.clientX - press.x
   const dy = e.clientY - press.y
-  if (!dragging.value && Math.hypot(dx, dy) < DRAG_START_PX) return
+  if (!dragging.value && Math.hypot(dx, dy) < DRAG_START_PX[e.pointerType]) return
   if (!dragging.value) {
     dragging.value = true
     // From here the stage owns the pointer: the drag goes on outside the window.
     e.currentTarget.setPointerCapture(e.pointerId)
   }
-  pan.value = clampPan(press.panX + dx, press.panY + dy)
+  // One style write per frame, however many move events the frame receives.
+  nextPan = clampPan(press.panX + dx, press.panY + dy)
+  if (!panFrame) panFrame = requestAnimationFrame(applyPan)
+}
+let nextPan = null
+let panFrame = 0
+function applyPan() {
+  panFrame = 0
+  pan.value = nextPan
 }
 function onUp() {
   press = null
@@ -87,7 +104,8 @@ function onUp() {
 function onTile(e) {
   if (dragging.value) return e.preventDefault()
   // The clicked tile grows into the next page (see the view transition in the router).
-  e.currentTarget.style.viewTransitionName = 'page'
+  // A phone keeps the plain fade: the morph of a tilted tile costs it too much.
+  if (!phone) e.currentTarget.style.viewTransitionName = 'page'
 }
 
 // The plane turns a few degrees toward the pointer.
@@ -153,6 +171,7 @@ onBeforeUnmount(() => {
   clearInterval(clockTimer)
   clearInterval(chessTimer)
   clearTimeout(previewTimer)
+  cancelAnimationFrame(panFrame)
 })
 </script>
 
@@ -170,7 +189,7 @@ onBeforeUnmount(() => {
 
     <div class="plane" :style="planeStyle">
       <div class="grid"></div>
-      <NameMark class="name" :rows="rows" />
+      <NameMark class="name" :rows="rows" :layers="relief.layers" :gap="relief.gap" />
 
       <RouterLink
         v-for="(t, i) in tiles"
@@ -186,7 +205,7 @@ onBeforeUnmount(() => {
         <span class="tile-face" :style="{ aspectRatio: t.ratio }">
           <ChessBoard v-if="t.kind === 'chess'" :pieces="positions[ply]" :move="line[ply - 1]" label="A chess board that plays the Kádas Opening" />
           <TravelMap v-else-if="t.kind === 'map'" :visited="travel.visited" :markers="travel.markers" :active="mapActive" @hover="mapActive = $event" />
-          <img v-else :src="t.src" alt="" draggable="false" />
+          <img v-else :src="t.src" alt="" draggable="false" decoding="async" />
           <iframe v-if="preview === t.key" :src="previewSrc(t.film.id)" :title="`Preview of ${t.label}`" tabindex="-1" allow="autoplay"></iframe>
         </span>
         <span class="tile-label">{{ t.label }}</span>
@@ -234,6 +253,7 @@ onBeforeUnmount(() => {
     rotateX(calc(55deg + var(--tx))) rotateZ(calc(30deg + var(--tz)));
   transform-style: preserve-3d;
   transition: transform 0.5s var(--ease);
+  will-change: transform;
 }
 /* The plane follows the hand at once while it is dragged. */
 .dragging .plane {
@@ -285,6 +305,8 @@ onBeforeUnmount(() => {
   width: 100%;
   height: 100%;
   object-fit: cover;
+  /* The file is already black and white: a filter would cost one more layer per tile. */
+  filter: none;
 }
 .tile-face iframe {
   position: absolute;
@@ -326,6 +348,19 @@ onBeforeUnmount(() => {
 }
 .corner.right {
   right: 32px;
+}
+/* A phone moves the plane with less graphics power: no blurred shadow, no fade on the grid. */
+@media (pointer: coarse) {
+  .tile-face,
+  .tile:hover .tile-face {
+    box-shadow: none;
+    outline: 1px solid var(--rule);
+  }
+  .grid {
+    inset: 300px;
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
 }
 /* The dock takes the bottom of a narrow screen. */
 @media (max-width: 860px) {

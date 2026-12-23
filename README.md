@@ -23,3 +23,8 @@ npm run dev
 ```sh
 npm run build
 ```
+
+## Home page tiles
+
+The home page shows small black and white copies of the pictures, in `public/media/tiles/`.
+Run `scripts/build-tiles.sh` after you add or change a picture in `public/media/`. It needs ImageMagick.

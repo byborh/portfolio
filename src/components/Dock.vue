@@ -44,7 +44,8 @@ const scales = ref(items.map(() => 1))
 const bouncing = ref(-1)
 
 function magnify(e) {
-  if (prefersReducedMotion()) return
+  // A tap also sends a move event, and no leave event follows it: the item would stay large.
+  if (e.pointerType !== 'mouse' || prefersReducedMotion()) return
   scales.value = els.value.map((el) => {
     const box = el.getBoundingClientRect()
     const distance = Math.abs(e.clientX - (box.left + box.width / 2))
@@ -84,7 +85,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
 </script>
 
 <template>
-  <nav class="dock" aria-label="Main" @mousemove="magnify" @mouseleave="rest">
+  <nav class="dock" aria-label="Main" @pointermove="magnify" @pointerleave="rest">
     <template v-for="(item, i) in items" :key="item.label">
       <span v-if="item.rule" class="dock-rule" aria-hidden="true"></span>
       <span :ref="(el) => (els[i] = el)" class="dock-slot" :style="{ '--k': scales[i] }">
@@ -228,6 +229,14 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
   width: 1px;
   height: 24px;
   background: var(--rule);
+}
+/* The blur behind the bar is redrawn on every frame of a drag: a phone drops it. */
+@media (pointer: coarse) {
+  .dock {
+    background: var(--bg);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
 }
 @media (max-width: 400px) {
   .dock {
