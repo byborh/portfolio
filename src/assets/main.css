@@ -6,6 +6,7 @@
   --well: #efefef;
 
   --sans: -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  --mono: ui-monospace, 'SFMono-Regular', Menlo, Consolas, 'Liberation Mono', monospace;
   --gutter: 20px;
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
 }
@@ -77,6 +78,13 @@ video {
 
 .page {
   padding-top: 72px;
+}
+/* The dock is fixed at the bottom: the last line must clear it. */
+#app {
+  padding-bottom: 96px;
+}
+#app:has(.stage) {
+  padding-bottom: 0;
 }
 .part {
   margin-top: 72px;

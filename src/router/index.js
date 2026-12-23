@@ -3,6 +3,7 @@ import HomePage from '../pages/HomePage.vue'
 
 const routes = [
   { path: '/', name: 'home', component: HomePage },
+  { path: '/work', name: 'work', component: () => import('../pages/WorkPage.vue') },
   { path: '/films', name: 'films', component: () => import('../pages/FilmsPage.vue') },
   { path: '/life', name: 'life', component: () => import('../pages/LifePage.vue') },
   { path: '/chess', name: 'chess', component: () => import('../pages/ChessPage.vue') },

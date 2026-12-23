@@ -27,6 +27,6 @@ const year = new Date().getFullYear()
 }
 .foot-end {
   font-size: 13px;
-  padding-block: 56px 40px;
+  padding-top: 56px;
 }
 </style>

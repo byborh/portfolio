@@ -61,7 +61,7 @@ function reachable(pieces, piece, move, capture) {
   throw new Error(`chess: unknown piece type "${piece.type}"`)
 }
 
-// move: { san, from, to, mark?, rook?: [from, to] } — `mark` is the annotation (!, ??), `rook` marks castling.
+// move: { san, from, to, mark?, rook?: [from, to] }. `mark` is the annotation (!, ??), `rook` marks castling.
 export function play(pieces, move, side) {
   const where = `${move.san} (${move.from}-${move.to})`
   const piece = at(pieces, move.from)
@@ -91,7 +91,7 @@ export function replay(moves) {
   return positions
 }
 
-// "1. h4", "1… d5" — the move number belongs to the ply.
+// "1. h4", "1… d5": the move number belongs to the ply.
 export function moveLabel(index, san) {
   const n = Math.floor(index / 2) + 1
   return index % 2 === 0 ? `${n}. ${san}` : `${n}… ${san}`

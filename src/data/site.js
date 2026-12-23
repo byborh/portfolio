@@ -7,7 +7,7 @@ export const work = [
   {
     title: 'Lychee Studio',
     role: 'Full-stack developer · Mango3D',
-    year: '2025 —',
+    year: '2025 to now',
     did: [
       'AI 3D creation on one shared canvas: images, 3D models and video from a prompt.',
       'I build features across the front end and the back end of one Next.js app, and ship them in Scrum sprints.',
@@ -20,7 +20,7 @@ export const work = [
   {
     title: 'Lychee Gen',
     role: 'Analytics & checkout · Mango3D',
-    year: '2025 —',
+    year: '2025 to now',
     did: [
       'Turns a prompt into a printable 3D model, for people with no modeling skills.',
       'I instrumented the interface and the whole checkout funnel with GA4: the first reliable conversion rate.',
@@ -33,7 +33,7 @@ export const work = [
   {
     title: 'Lychee Slicer',
     role: 'QA & payments · Mango3D',
-    year: '2025 —',
+    year: '2025 to now',
     did: [
       // Figure from lychee.co (October 2026); LinkedIn still says 530,000+.
       'The 3D-printing slicer, used by more than a million people.',
@@ -47,10 +47,10 @@ export const work = [
   {
     title: 'Micro-Sud',
     role: 'Freelance · website & back office',
-    year: '2024 — 2026',
+    year: '2024 to 2026',
     did: [
       'Public site and admin panel for the precision-machining workshop where I worked as a metrology inspector.',
-      'Built three times — NestJS, then Express + Vue, then one Next.js app. The third one shipped.',
+      'Built three times: NestJS, then Express + Vue, then one Next.js app. The third one shipped.',
     ],
     stack: ['Next.js 15', 'Drizzle', 'Neon', 'Vercel Blob'],
     url: 'https://micro-sud.vercel.app',
@@ -72,14 +72,14 @@ export const work = [
   },
 ]
 
-// Projects without a picture: same story as the others — role, what I did, stack.
+// Projects without a picture: same story as the others: role, what I did, stack.
 export const more = [
   {
     title: 'Datte',
     role: 'Open source · backend core',
     year: '2025',
     did: [
-      'Every new project starts with the same backend: users, roles, auth, database. Datte writes it once, and one environment variable picks the database — MySQL, PostgreSQL, MariaDB, SQLite, MSSQL, Redis or MongoDB.',
+      'Every new project starts with the same backend: users, roles, auth, database. Datte writes it once, and one environment variable picks the database: MySQL, PostgreSQL, MariaDB, SQLite, MSSQL, Redis or MongoDB.',
       'ES256 JWT auth, PBKDF2 password hashing, one Docker Compose file per engine. Selected for the French Tech Tremplin 2025 programme.',
     ],
     stack: ['TypeScript', 'Express', 'TypeORM', 'Redis', 'MongoDB', 'Docker'],
@@ -88,7 +88,7 @@ export const more = [
   {
     title: 'careerLauncher',
     role: 'Open source · open data',
-    year: '2025 — 2026',
+    year: '2025 to 2026',
     did: [
       'Students pay for contact lists or guess addresses. careerLauncher is a free list of 129 public hiring emails at tech companies, each with its source and a verification date.',
       'A local-first web app tracks applications and fills email templates. It cannot send bulk email, by design.',
@@ -102,27 +102,27 @@ export const more = [
 // detail: one or two sentences. media: optional preview shown on hover.
 export const path = {
   pro: [
-    { year: '2021 — 2024', what: 'Metrology inspector', where: 'Micro-Sud, Mérignac', detail: 'Inspected critical machined parts for aerospace clients with micrometers, calipers and coordinate measuring machines — during school holidays and internships.' },
-    { year: '2020 — 2023', what: 'Bac Pro, machining', where: 'Vocational high school', detail: 'Trained as a machining technician: reading technical drawings, tolerances, production.' },
-    { year: '2023 — 2025', what: 'BTS SIO', where: 'Lycée Gustave Eiffel, Bordeaux', detail: 'Two-year degree in application development: algorithms, databases, web projects.' },
+    { year: '2021 to 2024', what: 'Metrology inspector', where: 'Micro-Sud, Mérignac', detail: 'Inspected critical machined parts for aerospace clients with micrometers, calipers and coordinate measuring machines, during school holidays and internships.' },
+    { year: '2020 to 2023', what: 'Bac Pro, machining', where: 'Vocational high school', detail: 'Trained as a machining technician: reading technical drawings, tolerances, production.' },
+    { year: '2023 to 2025', what: 'BTS SIO', where: 'Lycée Gustave Eiffel, Bordeaux', detail: 'Two-year degree in application development: algorithms, databases, web projects.' },
     { year: '2024', what: 'Web developer', where: 'Snapp’, Bordeaux', detail: 'Five-week internship, then a contract: a responsive Vue.js and TypeScript front end for the Butterfly Packaging platform.' },
     {
-      year: '2024 — 2026',
+      year: '2024 to 2026',
       what: 'Micro-Sud website',
       where: 'Freelance',
       detail: 'The site and back office of my former workshop, rebuilt until it shipped.',
       media: { type: 'image', src: '/media/micro-sud.webp', alt: 'Micro-Sud website', ratio: '16 / 10' },
     },
-    { year: '2025', what: 'Co-founder & lead developer', where: 'Benomads', detail: 'Built a service that deploys a complete web app — front end, back end, database and domain — in under 7 seconds.' },
+    { year: '2025', what: 'Co-founder & lead developer', where: 'Benomads', detail: 'Built a service that deploys a complete web app (front end, back end, database and domain) in under 7 seconds.' },
     { year: '2025', what: 'French Tech Tremplin', where: 'With Datte', detail: 'Datte, my open-source backend core, was selected for the French Tech Tremplin 2025 programme.' },
     {
-      year: '2025 —',
+      year: '2025 to now',
       what: 'Platform & Services Developer',
       where: 'Mango3D, Bordeaux',
       detail: 'Apprenticeship. Full-stack features, analytics and payments for the Lychee products.',
       media: { type: 'image', src: '/media/lychee-studio.webp', alt: 'Lychee Studio', ratio: '16 / 10' },
     },
-    { year: '2025 — 2028', what: 'Engineering degree', where: 'Junia ISEN, Bordeaux', detail: 'Computer software engineering, with 60% of the time in the company and 12+ weeks abroad.' },
+    { year: '2025 to 2028', what: 'Engineering degree', where: 'Junia ISEN, Bordeaux', detail: 'Computer software engineering, with 60% of the time in the company and 12+ weeks abroad.' },
   ],
   life: [
     { year: '2021', what: '“I’m learning a Python"', where: 'Youtube, 21 August', detail: 'My first calculator on python.', quote: true },
@@ -160,7 +160,7 @@ export const path = {
 }
 
 export const about = {
-  intro: 'I’m Beibarys — a full-stack developer and engineering student in Bordeaux.',
+  intro: 'I’m Beibarys, a full-stack developer and engineering student in Bordeaux.',
   lines: [
     'I spent almost three years measuring aerospace parts at Micro-Sud. Then I learned to code.',
     'Today I build the Lychee 3D products at Mango3D, and I study software engineering at Junia ISEN.',
@@ -193,7 +193,7 @@ export const skills = [
 export const offHours = {
   // Real triathlon order: swim, bike, run. Each leg is one hour.
   // Each track is scaled to its own distance: every leg is a full effort, none looks small.
-  // pace: 'per100m' (swim), 'kmh' (bike), 'perkm' (run) — the usual unit of each sport.
+  // pace: 'per100m' (swim), 'kmh' (bike), 'perkm' (run): the usual unit of each sport.
   triathlon: [
     { sport: 'Swim', km: 3, pace: 'per100m', texture: 'wave' },
     { sport: 'Bike', km: 25, pace: 'kmh', texture: 'line' },
@@ -310,7 +310,7 @@ export const camera = {
 
 // Photography: own photos only (resized to WebP, metadata removed; originals in photos-original/, not deployed).
 // Photos with identifiable people are left out, except the Paris 2024 volunteers' group photo (the owner's choice).
-// Captions name only what the photo shows for sure — edit `place` where you know more.
+// Captions name only what the photo shows for sure. Edit `place` where you know more.
 // ratio: aspect ratio of the frame. The wall layout lives in StillsBlock.vue.
 export const stills = [
   { src: '/media/photos/casablanca-mosque.webp', alt: 'The minaret and carved gate of the Hassan II Mosque at night', place: 'Casablanca', ratio: '3 / 4' },

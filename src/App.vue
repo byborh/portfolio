@@ -1,11 +1,14 @@
 <script setup>
-import { RouterView } from 'vue-router'
-import Header from './components/Header.vue'
+import { RouterView, useRoute } from 'vue-router'
+import Dock from './components/Dock.vue'
 import Footer from './components/Footer.vue'
+
+const route = useRoute()
 </script>
 
 <template>
-  <Header />
   <RouterView />
-  <Footer />
+  <!-- The home page is one fixed screen: the contact lines live in the dock there. -->
+  <Footer v-if="route.name !== 'home'" />
+  <Dock />
 </template>

@@ -1,73 +1,175 @@
 <script setup>
-import Media from '../components/Media.vue'
-import { about, work, more, path, skills } from '../data/site.js'
+import { ref, onMounted, onBeforeUnmount } from 'vue'
+import { RouterLink } from 'vue-router'
+import ChessBoard from '../components/chess/ChessBoard.vue'
+import { replay } from '../lib/chess.js'
+import { profile } from '../data/profile.js'
+import { about, work, camera, stills, offHours } from '../data/site.js'
 
-const projects = [...work, ...more]
-// The data runs oldest first. A reader looks for the current job first.
-const steps = [...path.pro].reverse()
-const host = (url) => new URL(url).host.replace('www.', '')
+// Each tile lies on the plane and leads to one part of the site. x, y, w are in plane pixels.
+const tiles = [
+  { to: '/work', label: 'Work', src: work[0].media.src, ratio: '16 / 10', x: 470, y: 60, w: 330 },
+  { to: '/films', label: 'Films', src: camera.films[0].poster, ratio: '16 / 9', x: 30, y: 190, w: 300 },
+  { to: '/life', label: 'Photos', src: stills[0].src, ratio: '3 / 4', x: 900, y: 330, w: 190 },
+  { to: '/work', label: 'Projects', src: work[4].media.src, ratio: '16 / 10', x: 700, y: 840, w: 320 },
+]
+
+// The board shows 1. h4, the first move of the lesson.
+const first = offHours.chess.lines[0].moves[0]
+const position = replay([first])[1]
+
+const [firstName] = profile.name.split(' ')
+const rows = [firstName.slice(0, 4).toUpperCase(), firstName.slice(4).toUpperCase()]
+
+const size = ref('')
+// CSS cannot divide a length by a length, so the fit of the plane is computed here.
+const scale = ref(1)
+function measure() {
+  size.value = `${window.innerWidth}x${window.innerHeight}`
+  scale.value = Math.min(1, window.innerWidth / 1000, window.innerHeight / 760)
+}
+onMounted(() => {
+  measure()
+  window.addEventListener('resize', measure)
+})
+onBeforeUnmount(() => window.removeEventListener('resize', measure))
 </script>
 
 <template>
-  <main class="col page">
-    <section>
-      <h1>{{ about.intro }}</h1>
-      <p v-for="l in about.lines" :key="l" class="muted">{{ l }}</p>
-      <p class="muted">{{ about.open }}</p>
-    </section>
+  <main class="stage">
+    <h1 class="sr">{{ about.intro }}</h1>
 
-    <section id="work" class="part">
-      <h2 class="label">Work</h2>
-      <details v-for="p in projects" :key="p.title">
-        <summary class="row">
-          <span><span class="row-title">{{ p.title }}</span> <span class="muted">{{ p.role }}</span></span>
-          <span class="row-end">{{ p.year }}</span>
-        </summary>
-        <div class="detail">
-          <p v-for="d in p.did" :key="d">{{ d }}</p>
-          <p class="muted">{{ p.stack.join(', ') }}</p>
-          <p><a :href="p.url" target="_blank" rel="noopener" class="visit">{{ host(p.url) }}</a></p>
-          <div v-if="p.media" class="shot" :style="{ aspectRatio: p.media.ratio }"><Media :media="p.media" /></div>
-        </div>
-      </details>
-    </section>
+    <div class="plane" :style="{ '--s': scale }">
+      <p class="name" aria-hidden="true">
+        <span v-for="(r, i) in rows" :key="r" class="name-row" :class="`r${i}`">{{ r }}</span>
+      </p>
 
-    <section id="path" class="part">
-      <h2 class="label">Path</h2>
-      <ul class="rows">
-        <li v-for="s in steps" :key="s.year + s.what" class="row">
-          <span>{{ s.what }} <span class="muted">{{ s.where }}</span></span>
-          <span class="row-end">{{ s.year }}</span>
-        </li>
-      </ul>
-    </section>
+      <RouterLink
+        v-for="t in tiles"
+        :key="t.label"
+        :to="t.to"
+        class="tile"
+        :style="{ left: `${t.x}px`, top: `${t.y}px`, width: `${t.w}px` }"
+      >
+        <img :src="t.src" alt="" :style="{ aspectRatio: t.ratio }" />
+        <span class="tile-label">{{ t.label }}</span>
+      </RouterLink>
 
-    <section id="stack" class="part">
-      <h2 class="label">Stack</h2>
-      <dl>
-        <div v-for="s in skills" :key="s.area" class="row skill">
-          <dt class="muted">{{ s.area }}</dt>
-          <dd>{{ s.items.join(', ') }}</dd>
-        </div>
-      </dl>
-    </section>
+      <RouterLink to="/chess" class="tile" style="left: 170px; top: 800px; width: 230px">
+        <ChessBoard :pieces="position" :move="first" label="Chess board after 1. h4" />
+        <span class="tile-label">Chess</span>
+      </RouterLink>
+    </div>
+
+    <p class="corner left">{{ size }}</p>
+    <p class="corner right">{{ profile.role }}, {{ profile.location }}</p>
   </main>
 </template>
 
 <style scoped>
-.visit {
-  text-decoration: underline;
-  text-underline-offset: 3px;
+.stage {
+  position: relative;
+  height: 100svh;
+  overflow: hidden;
 }
-.shot {
-  margin-top: 18px;
-  border: 1px solid var(--rule);
+.sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
 }
-.skill {
-  justify-content: flex-start;
+
+/* The plane is 1200 px wide and lies flat: rotateZ turns it, rotateX tips it away. No perspective,
+   so the lines stay parallel. --s (set in the script) fits it to the screen. */
+.plane {
+  position: absolute;
+  left: 50%;
+  top: 46%;
+  width: 1200px;
+  height: 1200px;
+  transform: translate(-50%, -50%) scale(var(--s)) rotateX(55deg) rotateZ(30deg);
+  transform-style: preserve-3d;
 }
-.skill dt {
-  flex: none;
-  width: 110px;
+/* The grid fades at the edges. It sits on its own layer so the fade does not touch the tiles. */
+.plane::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(var(--rule) 1px, transparent 1px) 0 0 / 60px 60px,
+    linear-gradient(90deg, var(--rule) 1px, transparent 1px) 0 0 / 60px 60px;
+  -webkit-mask-image: radial-gradient(closest-side, #000 55%, transparent);
+  mask-image: radial-gradient(closest-side, #000 55%, transparent);
+}
+
+.name {
+  position: absolute;
+  left: 330px;
+  top: 400px;
+  font-family: 'Arial Black', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  font-weight: 900;
+  font-size: 170px;
+  line-height: 0.9;
+  letter-spacing: -0.04em;
+}
+.name-row {
+  display: block;
+}
+.name-row.r1 {
+  margin-left: 90px;
+}
+
+.tile {
+  position: absolute;
+  display: block;
+  background: var(--well);
+  box-shadow: -18px 22px 30px -10px rgb(0 0 0 / 0.28);
+  transition: transform 0.35s var(--ease), box-shadow 0.35s var(--ease);
+}
+.tile:hover,
+.tile:focus-visible {
+  text-decoration: none;
+  transform: translateZ(26px);
+  box-shadow: -34px 40px 44px -12px rgb(0 0 0 / 0.26);
+}
+.tile img {
+  width: 100%;
+  object-fit: cover;
+}
+.tile-label {
+  position: absolute;
+  left: 0;
+  top: calc(100% + 8px);
+  font-family: var(--mono);
+  font-size: 15px;
+  color: var(--dim);
+}
+
+.corner {
+  position: absolute;
+  bottom: 30px;
+  font-family: var(--mono);
+  font-size: 12px;
+  color: var(--dim);
+}
+.corner.left {
+  left: 32px;
+}
+.corner.right {
+  right: 32px;
+}
+/* The dock takes the bottom of a narrow screen. */
+@media (max-width: 860px) {
+  .corner {
+    bottom: auto;
+    top: 20px;
+  }
+  .corner.left {
+    left: 20px;
+  }
+  .corner.right {
+    right: 20px;
+  }
 }
 </style>
