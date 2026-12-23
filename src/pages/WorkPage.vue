@@ -1,4 +1,5 @@
 <script setup>
+import { ref } from 'vue'
 import Media from '../components/Media.vue'
 import { about, work, more, path, skills } from '../data/site.js'
 
@@ -6,6 +7,13 @@ const projects = [...work, ...more]
 // The data runs oldest first. A reader looks for the current job first.
 const steps = [...path.pro].reverse()
 const host = (url) => new URL(url).host.replace('www.', '')
+
+// A closed project shows its screenshot next to the mouse pointer.
+const peek = ref(null)
+function onPeek(p, e) {
+  if (e.pointerType !== 'mouse' || !p.media || e.currentTarget.parentElement.open) return (peek.value = null)
+  peek.value = { media: p.media, x: e.clientX, y: e.clientY }
+}
 </script>
 
 <template>
@@ -19,7 +27,7 @@ const host = (url) => new URL(url).host.replace('www.', '')
     <section id="work" class="part">
       <h2 class="label">Work</h2>
       <details v-for="p in projects" :key="p.title">
-        <summary class="row">
+        <summary class="row" @pointermove="onPeek(p, $event)" @pointerleave="peek = null" @click="peek = null">
           <span><span class="row-title">{{ p.title }}</span> <span class="muted">{{ p.role }}</span></span>
           <span class="row-end">{{ p.year }}</span>
         </summary>
@@ -51,6 +59,13 @@ const host = (url) => new URL(url).host.replace('www.', '')
         </div>
       </dl>
     </section>
+    <img
+      v-if="peek"
+      class="peek"
+      :src="peek.media.src"
+      alt=""
+      :style="{ left: `${peek.x + 24}px`, top: `${peek.y + 20}px`, aspectRatio: peek.media.ratio }"
+    />
   </main>
 </template>
 
@@ -62,6 +77,15 @@ const host = (url) => new URL(url).host.replace('www.', '')
 .shot {
   margin-top: 18px;
   border: 1px solid var(--rule);
+}
+.peek {
+  position: fixed;
+  z-index: 5;
+  width: 300px;
+  object-fit: cover;
+  border: 1px solid var(--rule);
+  box-shadow: 0 18px 40px -18px var(--shade);
+  pointer-events: none;
 }
 .skill {
   justify-content: flex-start;

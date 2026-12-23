@@ -1,6 +1,7 @@
 <script setup>
-import { ref } from 'vue'
-import { RouterLink } from 'vue-router'
+import { ref, onMounted, onBeforeUnmount } from 'vue'
+import { RouterLink, useRouter } from 'vue-router'
+import { theme, toggleTheme } from '../lib/theme.js'
 import { profile, socials } from '../data/profile.js'
 import { prefersReducedMotion } from '../composables/useVisible.js'
 
@@ -8,22 +9,30 @@ const github = socials.find((s) => s.label === 'GitHub')
 const linkedin = socials.find((s) => s.label === 'LinkedIn')
 if (!github || !linkedin) throw new Error('Dock: profile.js must list GitHub and LinkedIn')
 
-// `to` is a page of the site, `href` leaves it. `rule` draws the divider before the item.
+// `to` is a page of the site, `href` leaves it, `action` runs here. `rule` draws the divider before the item.
+// `key` is the keyboard shortcut of a page.
 const items = [
-  { label: 'Home', icon: 'home', to: '/' },
-  { label: 'Work', icon: 'work', to: '/work' },
-  { label: 'Films', icon: 'film', to: '/films' },
-  { label: 'Life', icon: 'life', to: '/life' },
-  { label: 'GitHub', icon: 'code', href: github.url, rule: true },
+  { label: 'Home', icon: 'home', to: '/', key: '1' },
+  { label: 'Work', icon: 'work', to: '/work', key: '2' },
+  { label: 'Films', icon: 'film', to: '/films', key: '3' },
+  { label: 'Life', icon: 'life', to: '/life', key: '4' },
+  { label: 'GitHub', icon: 'github', href: github.url, rule: true },
   { label: 'LinkedIn', icon: 'in', href: linkedin.url },
   { label: 'Email', icon: 'mail', href: `mailto:${profile.email}` },
+  { label: 'Light or dark', icon: 'theme', action: toggleTheme, rule: true },
 ]
+// These drawings are filled shapes. The others are lines.
+const FILLED = ['github']
 const ICONS = {
   home: 'M4 11 12 4l8 7v9h-5v-6H9v6H4z',
   work: 'M4 6h16v12H4zM4 10h16M8 20h8',
   film: 'M4 5h16v14H4zM10 9v6l5-3z',
   life: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18',
-  code: 'M9 7 4 12l5 5M15 7l5 5-5 5',
+  github:
+    'M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12',
+  // A sun in the light theme, a moon in the dark one.
+  light: 'M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2',
+  dark: 'M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z',
   mail: 'M4 6h16v12H4zM4 7l8 6 8-6',
 }
 
@@ -49,6 +58,29 @@ function bounce(i) {
   if (prefersReducedMotion()) return
   bouncing.value = i
 }
+const iconOf = (item) => (item.icon === 'theme' ? theme.value : item.icon)
+const tipOf = (item) => (item.key ? `${item.label}  ${item.key}` : item.label)
+function linkProps(item) {
+  if (item.to) return { to: item.to }
+  if (item.action) return { type: 'button' }
+  return { href: item.href, target: item.href.startsWith('mailto:') ? null : '_blank', rel: 'noopener' }
+}
+function onClick(item, i) {
+  bounce(i)
+  if (item.action) item.action()
+}
+
+// Number keys change page. A key typed in a field, or with a modifier, belongs to something else.
+const router = useRouter()
+function onKey(e) {
+  if (e.ctrlKey || e.metaKey || e.altKey || e.target.closest('input, textarea, select, [contenteditable]')) return
+  const i = items.findIndex((item) => item.key === e.key)
+  if (i === -1) return
+  bounce(i)
+  router.push(items[i].to)
+}
+onMounted(() => window.addEventListener('keydown', onKey))
+onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
 </script>
 
 <template>
@@ -57,17 +89,18 @@ function bounce(i) {
       <span v-if="item.rule" class="dock-rule" aria-hidden="true"></span>
       <span :ref="(el) => (els[i] = el)" class="dock-slot" :style="{ '--k': scales[i] }">
         <component
-          :is="item.to ? RouterLink : 'a'"
-          v-bind="item.to ? { to: item.to } : { href: item.href, target: item.href.startsWith('mailto:') ? null : '_blank', rel: 'noopener' }"
+          :is="item.to ? RouterLink : item.action ? 'button' : 'a'"
+          v-bind="linkProps(item)"
           class="dock-item"
           :class="{ bounce: bouncing === i }"
           :aria-label="item.label"
-          :data-tip="item.label"
-          @click="bounce(i)"
+          :aria-keyshortcuts="item.key"
+          :data-tip="tipOf(item)"
+          @click="onClick(item, i)"
           @animationend="bouncing = -1"
         >
           <span v-if="item.icon === 'in'" class="dock-text">in</span>
-          <svg v-else viewBox="0 0 24 24" aria-hidden="true"><path :d="ICONS[item.icon]" /></svg>
+          <svg v-else viewBox="0 0 24 24" aria-hidden="true" :class="{ filled: FILLED.includes(item.icon) }"><path :d="ICONS[iconOf(item)]" /></svg>
         </component>
       </span>
     </template>
@@ -94,6 +127,8 @@ function bounce(i) {
   border: 1px solid var(--rule);
   box-shadow: 0 10px 30px -12px rgb(0 0 0 / 0.25);
   transform: translateX(-50%);
+  /* The dock stays still while the page under it changes. */
+  view-transition-name: dock;
 }
 .dock-slot {
   flex: none;
@@ -108,6 +143,9 @@ function bounce(i) {
   width: 100%;
   height: 100%;
   border-radius: 28%;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
   background: var(--well);
   color: var(--dim);
   transition: color 0.2s;
@@ -125,6 +163,10 @@ function bounce(i) {
   stroke-width: 1.6;
   stroke-linejoin: round;
   stroke-linecap: round;
+}
+.dock-item svg.filled {
+  fill: currentColor;
+  stroke: none;
 }
 .dock-text {
   font-weight: 700;
@@ -172,7 +214,7 @@ function bounce(i) {
   font-family: var(--mono);
   font-size: 11px;
   font-weight: 400;
-  white-space: nowrap;
+  white-space: pre;
   opacity: 0;
   pointer-events: none;
   transition: opacity 0.15s;
@@ -189,7 +231,7 @@ function bounce(i) {
 }
 @media (max-width: 400px) {
   .dock {
-    --base: 36px;
+    --base: 30px;
     gap: 4px;
     padding: 6px;
     height: calc(var(--base) + 14px);

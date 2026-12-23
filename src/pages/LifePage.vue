@@ -10,6 +10,21 @@ const active = ref('')
 const mapOpen = ref(false)
 const steps = [...path.life].reverse()
 const { chess, triathlon } = offHours
+
+// Photo viewer: a native dialog, so Escape and the focus trap come from the browser.
+const viewer = ref(null)
+const shown = ref(0)
+function openPhoto(i) {
+  shown.value = i
+  viewer.value.showModal()
+}
+function step(n) {
+  shown.value = (shown.value + n + stills.length) % stills.length
+}
+function onViewerKey(e) {
+  if (e.key === 'ArrowRight') step(1)
+  if (e.key === 'ArrowLeft') step(-1)
+}
 </script>
 
 <template>
@@ -54,11 +69,24 @@ const { chess, triathlon } = offHours
     <section id="photos" class="part">
       <h2 class="label">Photos</h2>
       <ul class="photos">
-        <li v-for="s in stills" :key="s.src">
-          <img :src="s.src" :alt="s.alt" loading="lazy" decoding="async" />
+        <li v-for="(s, i) in stills" :key="s.src">
+          <button type="button" class="photo" :aria-label="`Open the photo: ${s.place}`" @click="openPhoto(i)">
+            <img :src="s.src" :alt="s.alt" loading="lazy" decoding="async" />
+          </button>
           <span class="muted">{{ s.place }}</span>
         </li>
       </ul>
+
+      <!-- A click on the backdrop lands on the dialog itself: it closes the viewer. -->
+      <dialog ref="viewer" class="viewer" aria-label="Photo viewer" @keydown="onViewerKey" @click.self="viewer.close()">
+        <img :src="stills[shown].src" :alt="stills[shown].alt" />
+        <p class="viewer-bar">
+          <button type="button" @click="step(-1)">Previous</button>
+          <span>{{ stills[shown].place }}, {{ shown + 1 }} / {{ stills.length }}</span>
+          <button type="button" @click="step(1)">Next</button>
+          <button type="button" @click="viewer.close()">Close</button>
+        </p>
+      </dialog>
     </section>
 
     <section id="life" class="part">
@@ -81,6 +109,48 @@ const { chess, triathlon } = offHours
   gap: 20px 10px;
   padding-top: 10px;
   border-top: 1px solid var(--rule);
+}
+.photo {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: zoom-in;
+}
+.viewer {
+  margin: auto;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #ededed;
+  max-width: 94vw;
+}
+.viewer::backdrop {
+  background: rgb(0 0 0 / 0.92);
+}
+.viewer img {
+  max-width: 94vw;
+  max-height: 82vh;
+  margin-inline: auto;
+}
+.viewer-bar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px 20px;
+  padding-block: 14px;
+  font-family: var(--mono);
+  font-size: 13px;
+}
+.viewer-bar button {
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 .photos img {
   width: 100%;

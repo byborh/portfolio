@@ -80,10 +80,10 @@ function place(sq) {
   container-type: inline-size;
 }
 .square {
-  background: #cfcfcf;
+  background: var(--square-b);
 }
 .square.light {
-  background: var(--well);
+  background: var(--square-a);
 }
 .square.hit {
   box-shadow: inset 0 0 0 999px color-mix(in srgb, var(--fg) 14%, transparent);
@@ -104,11 +104,11 @@ function place(sq) {
 .piece.white {
   /* Same glyph as the black piece, drawn white with a black outline. */
   color: #ffffff;
-  -webkit-text-stroke: 0.9cqi var(--fg);
+  -webkit-text-stroke: 0.9cqi #111111;
   paint-order: stroke fill;
 }
 .piece.black {
-  color: var(--fg);
+  color: #111111;
 }
 .arrow {
   position: absolute;

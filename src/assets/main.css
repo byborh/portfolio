@@ -4,11 +4,30 @@
   --dim: #6b6b6b;
   --rule: #e4e4e4;
   --well: #efefef;
+  /* Side of the raised letters, and the shadow under a tile. */
+  --side: #8c8c8c;
+  --shade: rgb(0 0 0 / 0.28);
+  /* Chess board. The pieces keep a true black and a true white in both themes. */
+  --square-a: #f2f2f2;
+  --square-b: #cfcfcf;
 
   --sans: -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Helvetica, Arial, sans-serif;
   --mono: ui-monospace, 'SFMono-Regular', Menlo, Consolas, 'Liberation Mono', monospace;
   --gutter: 20px;
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+:root[data-theme='dark'] {
+  --bg: #0e0e0e;
+  --fg: #ededed;
+  --dim: #9b9b9b;
+  --rule: #262626;
+  --well: #1b1b1b;
+  --side: #5a5a5a;
+  --shade: rgb(0 0 0 / 0.7);
+  --square-a: #9a9a9a;
+  --square-b: #686868;
+  color-scheme: dark;
 }
 
 *,
@@ -78,6 +97,12 @@ video {
 
 .page {
   padding-top: 72px;
+  /* The router animates from the old page, or from the clicked tile, to this box. */
+  view-transition-name: page;
+}
+::view-transition-group(page) {
+  animation-duration: 0.45s;
+  animation-timing-function: var(--ease);
 }
 /* The dock is fixed at the bottom: the last line must clear it. */
 #app {
@@ -134,6 +159,14 @@ details > summary:hover .row-title {
 }
 .detail p {
   margin-bottom: 10px;
+}
+
+/* Entry of the home page: a tile or a letter comes down onto the plane. */
+@keyframes land {
+  from {
+    opacity: 0;
+    translate: 0 0 140px;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
