@@ -281,6 +281,14 @@ export const camera = {
   channel: 'https://www.youtube.com/@kazakh_rh',
   films: [
     {
+      id: 'YMtM_5cxqbY',
+      title: 'Europe trip: Berlin',
+      line: 'December 2026.',
+      year: '2026',
+      poster: '/media/films/berlin.jpg',
+      format: 'wide',
+    },
+    {
       id: 'fSgh4eQ6UhM',
       title: 'Ten minutes in Morocco',
       line: 'Marrakech & Casablanca. Pure image, no music.',
